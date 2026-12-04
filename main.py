@@ -9,8 +9,19 @@
     13주차의 첫 번째 일입니다. 고치기 전에 「명세」부터 복원하세요.
 """
 import csv
+import sys
 
 import config
+
+
+def 분류_정규화하기(분류):
+    """분류명의 공백과 영문 표기를 정규화한다."""
+    분류 = "".join(분류.split())
+    return {
+        "english": "영어",
+        "math": "수학",
+        "programming": "프로그래밍",
+    }.get(분류.casefold(), 분류)
 
 
 def 읽기(경로):
@@ -31,12 +42,7 @@ def 정제(행들, 설정):
         분류 = 행[설정["분류열"]]
         원값 = 행[설정["수치열"]]
 
-        분류 = "".join(분류.split())
-        분류 = {
-            "english": "영어",
-            "math": "수학",
-            "programming": "프로그래밍",
-        }.get(분류.casefold(), 분류)
+        분류 = 분류_정규화하기(분류)
 
         if 원값 is None or 원값.strip() == "":
             버림["수치가 비어 있음"] += 1
@@ -71,10 +77,26 @@ def 묶기(남김):
     return 묶음
 
 
-def 분석하고_출력하기(남김, 설정):
+def 내보내기(묶음):
+    """분류별 요약을 output.csv 파일로 저장한다."""
+    with open("output.csv", "w", encoding="utf-8-sig", newline="") as f:
+        writer = csv.writer(f)
+        writer.writerow(["분류", "합계", "건수", "최댓값"])
+        for 분류 in sorted(묶음):
+            통계 = 묶음[분류]
+            writer.writerow([
+                분류,
+                통계["합계"],
+                통계["건수"],
+                통계["최댓값"],
+            ])
+
+
+def 분석하고_출력하기(남김, 설정, 묶음=None):
     """분류별 합계 · 건수 · 최댓값과 전체 평균을 화면에 찍는다."""
     단위 = 설정["단위"]
-    묶음 = 묶기(남김)
+    if 묶음 is None:
+        묶음 = 묶기(남김)
 
     print()
     print("[분류별 합계]")
@@ -117,7 +139,17 @@ def main():
         sum(버림.values()),
         " · ".join("%s %d" % (k, v) for k, v in 버림.items())))
 
-    분석하고_출력하기(남김, 설정)
+    if len(sys.argv) > 1:
+        찾을_분류 = 분류_정규화하기(sys.argv[1])
+        남김 = [행 for 행 in 남김 if 행[1] == 찾을_분류]
+        if not 남김:
+            print("분류 '%s'에 해당하는 데이터가 없습니다." % sys.argv[1])
+            내보내기({})
+            return
+
+    묶음 = 묶기(남김)
+    내보내기(묶음)
+    분석하고_출력하기(남김, 설정, 묶음)
 
 
 if __name__ == "__main__":

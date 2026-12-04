@@ -16,9 +16,11 @@
 
 ```bash
 python3 main.py
+python3 main.py 영어
 ```
 
 (고른 도메인을 바꾸려면 `config.py` 의 `사용할_도메인` 을 고치세요.)
+분류명을 인자로 주면 해당 분류만 요약합니다. 실행 결과 요약은 `output.csv` 에 저장됩니다.
 
 ## 데이터
 
