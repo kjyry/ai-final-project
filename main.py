@@ -31,6 +31,13 @@ def 정제(행들, 설정):
         분류 = 행[설정["분류열"]]
         원값 = 행[설정["수치열"]]
 
+        분류 = "".join(분류.split())
+        분류 = {
+            "english": "영어",
+            "math": "수학",
+            "programming": "프로그래밍",
+        }.get(분류.casefold(), 분류)
+
         if 원값 is None or 원값.strip() == "":
             버림["수치가 비어 있음"] += 1
             continue
